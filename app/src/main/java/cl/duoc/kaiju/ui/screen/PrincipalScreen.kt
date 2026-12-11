@@ -84,7 +84,7 @@ fun PrincipalScreen(onCerrarSesion: () -> Unit) {
                     Destino.MOVIMIENTOS -> MovimientoScreen()
                     Destino.VENTAS -> VentaScreen()
                     Destino.RESUMEN -> ResumenScreen()
-                }
+                    Destino.PERFIL -> PerfilScreen(onCerrarSesion = onCerrarSesion)                }
             }
         }
     }

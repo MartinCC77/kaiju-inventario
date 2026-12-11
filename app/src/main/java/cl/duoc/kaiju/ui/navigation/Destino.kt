@@ -1,6 +1,7 @@
 package cl.duoc.kaiju.ui.navigation
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.People
@@ -16,7 +17,8 @@ enum class Destino(val titulo: String, val icono: ImageVector, val permiso: Perm
     MOVIMIENTOS("Movimientos", Icons.Filled.SwapVert, Permiso.GESTIONAR_MOVIMIENTOS),
     VENTAS("Ventas", Icons.Filled.ShoppingCart, Permiso.GESTIONAR_VENTAS),
     RESUMEN("Resumen", Icons.Filled.BarChart, Permiso.VER_RESUMEN),
-    USUARIOS("Usuarios", Icons.Filled.People, Permiso.GESTIONAR_USUARIOS);
+    USUARIOS("Usuarios", Icons.Filled.People, Permiso.GESTIONAR_USUARIOS),
+    PERFIL("Perfil", Icons.Filled.AccountCircle, Permiso.VER_PERFIL);
 
     companion object {
         // Las pestañas que un rol puede ver

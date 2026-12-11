@@ -61,4 +61,8 @@ class RolTest : StringSpec({
     "todos los roles pueden ver los productos" {
         Rol.todos.all { it.puede(Permiso.VER_PRODUCTOS) } shouldBe true
     }
+
+    "todos los roles pueden ver su perfil" {
+        Rol.todos.all { it.puede(Permiso.VER_PERFIL) } shouldBe true
+    }
 })

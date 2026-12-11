@@ -20,7 +20,8 @@ sealed class Rol(val nombre: String, val descripcion: String) {
             Permiso.GESTIONAR_PRODUCTOS,
             Permiso.GESTIONAR_MOVIMIENTOS,
             Permiso.GESTIONAR_VENTAS,
-            Permiso.VER_RESUMEN
+            Permiso.VER_RESUMEN,
+            Permiso.VER_PERFIL
         )
     }
 
@@ -28,14 +29,16 @@ sealed class Rol(val nombre: String, val descripcion: String) {
         override val permisos: Set<Permiso> = setOf(
             Permiso.VER_PRODUCTOS,
             Permiso.GESTIONAR_PRODUCTOS,
-            Permiso.GESTIONAR_MOVIMIENTOS
+            Permiso.GESTIONAR_MOVIMIENTOS,
+            Permiso.VER_PERFIL
         )
     }
 
     data object Vendedor : Rol("VENDEDOR", "Vendedor") {
         override val permisos: Set<Permiso> = setOf(
             Permiso.VER_PRODUCTOS,
-            Permiso.GESTIONAR_VENTAS
+            Permiso.GESTIONAR_VENTAS,
+            Permiso.VER_PERFIL
         )
     }
 
