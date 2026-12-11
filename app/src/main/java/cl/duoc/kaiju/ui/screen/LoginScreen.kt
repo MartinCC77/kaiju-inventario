@@ -29,6 +29,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import cl.duoc.kaiju.ui.components.CampoTexto
 import cl.duoc.kaiju.ui.components.MensajeError
 import cl.duoc.kaiju.viewmodel.LoginViewModel
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Surface
 
 @Composable
 fun LoginScreen(
@@ -50,11 +54,21 @@ fun LoginScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Icon(
-                imageVector = Icons.Filled.Inventory2,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary
-            )
+            // Logo de Kaiju: ícono de inventario sobre un círculo del color principal
+            Surface(
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(88.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = Icons.Filled.Inventory2,
+                        contentDescription = "Logo de Kaiju Inventario",
+                        tint = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier.size(48.dp)
+                    )
+                }
+            }
             Text("Kaiju Inventario", style = MaterialTheme.typography.headlineMedium)
             Text("Inicia sesión para continuar", style = MaterialTheme.typography.bodyMedium)
 
