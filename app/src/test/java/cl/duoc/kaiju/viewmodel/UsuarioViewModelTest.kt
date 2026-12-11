@@ -16,7 +16,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 
-private val ana = UsuarioResponse(id = 1, nombre = "Ana", correo = "ana@kaiju.cl", rol = "USUARIO")
+private val ana = UsuarioResponse(id = 1, nombre = "Ana", correo = "ana@kaiju.cl", rol = "VENDEDOR")
 
 // Repository falso que ya tiene un usuario en la lista
 private fun crearRepositorioUsuarios(): UsuarioRepository {
@@ -68,7 +68,7 @@ class UsuarioViewModelTest : StringSpec({
         estado.editandoId shouldBe null
         estado.nombre shouldBe ""
         estado.correo shouldBe ""
-        estado.rol shouldBe "USUARIO"
+        estado.rol shouldBe "VENDEDOR"
     }
 
     "abrir el formulario de edición carga los datos del usuario sin la contraseña" {
@@ -81,7 +81,7 @@ class UsuarioViewModelTest : StringSpec({
         estado.editandoId shouldBe 1L
         estado.nombre shouldBe "Ana"
         estado.correo shouldBe "ana@kaiju.cl"
-        estado.rol shouldBe "USUARIO"
+        estado.rol shouldBe "VENDEDOR"
         estado.contrasena shouldBe ""
     }
 
@@ -161,7 +161,7 @@ class UsuarioViewModelTest : StringSpec({
         viewModel.guardar()
 
         coVerify(exactly = 1) {
-            repository.crear(UsuarioCrearRequest("Ana", "ana@kaiju.cl", "123456", "USUARIO"))
+            repository.crear(UsuarioCrearRequest("Ana", "ana@kaiju.cl", "123456", "VENDEDOR"))
         }
         viewModel.state.value.formularioVisible shouldBe false
         viewModel.state.value.guardando shouldBe false
@@ -191,7 +191,7 @@ class UsuarioViewModelTest : StringSpec({
         viewModel.guardar()
 
         coVerify(exactly = 1) {
-            repository.actualizar(1L, UsuarioActualizarRequest("Ana", "ana@kaiju.cl", null, "USUARIO"))
+            repository.actualizar(1L, UsuarioActualizarRequest("Ana", "ana@kaiju.cl", null, "VENDEDOR"))
         }
         viewModel.state.value.formularioVisible shouldBe false
     }
@@ -206,7 +206,7 @@ class UsuarioViewModelTest : StringSpec({
         viewModel.guardar()
 
         coVerify(exactly = 1) {
-            repository.actualizar(1L, UsuarioActualizarRequest("Ana", "ana@kaiju.cl", "nueva123", "USUARIO"))
+            repository.actualizar(1L, UsuarioActualizarRequest("Ana", "ana@kaiju.cl", "nueva123", "VENDEDOR"))
         }
     }
 
