@@ -28,4 +28,25 @@ interface ApiService {
 
     @DELETE("api/usuarios/{id}")
     suspend fun eliminarUsuario(@Path("id") id: Long): Response<Unit>
+
+    // ---------- Cuenta propia ----------
+
+    @POST("api/cuenta/registro")
+    suspend fun registrarse(@Body datos: RegistroRequest): Response<UsuarioResponse>
+
+    @POST("api/cuenta/recuperacion/solicitar")
+    suspend fun solicitarRecuperacion(
+        @Body datos: RecuperarSolicitudRequest
+    ): Response<RecuperarSolicitudResponse>
+
+    @POST("api/cuenta/recuperacion/confirmar")
+    suspend fun confirmarRecuperacion(
+        @Body datos: RecuperarConfirmarRequest
+    ): Response<MensajeResponse>
+
+    @PUT("api/cuenta/perfil/{id}")
+    suspend fun actualizarPerfil(
+        @Path("id") id: Long,
+        @Body datos: PerfilRequest
+    ): Response<UsuarioResponse>
 }

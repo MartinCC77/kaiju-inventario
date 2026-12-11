@@ -36,3 +36,35 @@ data class UsuarioActualizarRequest(
 // Formato de los errores del servidor: {"mensaje": "..."}
 @Keep
 data class ErrorApi(val mensaje: String)
+
+
+// ---------- Cuenta propia: registro, recuperación de contraseña y perfil ----------
+
+@Keep
+data class RegistroRequest(val nombre: String, val correo: String, val contrasena: String)
+
+@Keep
+data class RecuperarSolicitudRequest(val correo: String)
+
+// codigoDemo: el servidor lo devuelve porque no hay servicio de correo (modo demostración)
+@Keep
+data class RecuperarSolicitudResponse(val mensaje: String, val codigoDemo: String)
+
+@Keep
+data class RecuperarConfirmarRequest(
+    val correo: String,
+    val codigo: String,
+    val nuevaContrasena: String
+)
+
+@Keep
+data class MensajeResponse(val mensaje: String)
+
+// contrasenaActual y contrasenaNueva solo se envían si se quiere cambiar la contraseña
+@Keep
+data class PerfilRequest(
+    val nombre: String,
+    val correo: String,
+    val contrasenaActual: String? = null,
+    val contrasenaNueva: String? = null
+)
