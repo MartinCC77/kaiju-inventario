@@ -12,13 +12,16 @@ class AuthRepository(private val api: ApiService = RetrofitInstance.api) {
         return try {
             val respuesta = api.iniciarSesion(LoginRequest(correo, clave))
             when {
-                respuesta.isSuccessful -> ResultadoLogin.CORRECTO
-                respuesta.code() == 401 -> ResultadoLogin.CREDENCIALES_INVALIDAS
-                else -> ResultadoLogin.SIN_CONEXION // el servidor respondió con otro error
+                // Si salió bien, el servidor devuelve los datos del usuario (incluido el rol)
+                respuesta.isSuccessful ->
+                    respuesta.body()?.let { ResultadoLogin.Correcto(it) }
+                        ?: ResultadoLogin.SinConexion // respuesta sin datos: se trata como error
+                respuesta.code() == 401 -> ResultadoLogin.CredencialesInvalidas
+                else -> ResultadoLogin.SinConexion // el servidor respondió con otro error
             }
         } catch (e: Exception) {
             // Sin internet, servidor apagado o tiempo de espera agotado
-            ResultadoLogin.SIN_CONEXION
+            ResultadoLogin.SinConexion
         }
     }
 }

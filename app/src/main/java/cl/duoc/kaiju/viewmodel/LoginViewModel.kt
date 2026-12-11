@@ -5,19 +5,23 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import cl.duoc.kaiju.data.remote.UsuarioResponse
 import cl.duoc.kaiju.model.LoginErrores
 import cl.duoc.kaiju.model.LoginUiState
 import cl.duoc.kaiju.model.ResultadoLogin
 import cl.duoc.kaiju.repository.AuthRepository
+import cl.duoc.kaiju.utils.Sesion
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-// El repository llega por el constructor ("enchufe"): así en las pruebas se puede usar uno falso
+// Las dependencias llegan por el constructor ("enchufes"): en las pruebas se usan falsas.
+// guardarSesion es la función que guarda al usuario; por defecto usa la Sesion real de la app.
 class LoginViewModel(
-    private val authRepository: AuthRepository
+    private val authRepository: AuthRepository,
+    private val guardarSesion: (UsuarioResponse) -> Unit = Sesion::iniciar
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(LoginUiState())
@@ -54,18 +58,20 @@ class LoginViewModel(
 
         // 2. Preguntarle al repository si las credenciales son correctas
         viewModelScope.launch {
-            when (authRepository.iniciarSesion(s.usuario.trim(), s.clave)) {
-                ResultadoLogin.CORRECTO -> {
-                    // 3. Todo bien: limpia el formulario y avisa
+            val resultado = authRepository.iniciarSesion(s.usuario.trim(), s.clave)
+            when (resultado) {
+                is ResultadoLogin.Correcto -> {
+                    // 3. Todo bien: guarda quién entró, limpia el formulario y avisa
+                    guardarSesion(resultado.usuario)
                     _state.value = LoginUiState()
                     onExito()
                 }
 
-                ResultadoLogin.CREDENCIALES_INVALIDAS -> _state.update {
+                ResultadoLogin.CredencialesInvalidas -> _state.update {
                     it.copy(errores = LoginErrores(credenciales = "Usuario o contraseña incorrectos"))
                 }
 
-                ResultadoLogin.SIN_CONEXION -> _state.update {
+                ResultadoLogin.SinConexion -> _state.update {
                     it.copy(errores = LoginErrores(credenciales = "No se pudo conectar con el servidor"))
                 }
             }

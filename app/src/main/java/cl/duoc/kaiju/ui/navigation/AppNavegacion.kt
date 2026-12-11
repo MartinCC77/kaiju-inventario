@@ -1,21 +1,21 @@
 package cl.duoc.kaiju.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import cl.duoc.kaiju.ui.screen.LoginScreen
 import cl.duoc.kaiju.ui.screen.PrincipalScreen
-
+import cl.duoc.kaiju.utils.Sesion
 
 @Composable
 fun AppNavegacion() {
-    var sesionIniciada by rememberSaveable { mutableStateOf(false) }
+    // La pantalla se decide según la Sesion: si hay usuario, entra; si no, va al login
+    val usuario by Sesion.usuario.collectAsState()
 
-    if (sesionIniciada) {
-        PrincipalScreen(onCerrarSesion = { sesionIniciada = false })
+    if (usuario != null) {
+        PrincipalScreen(onCerrarSesion = { Sesion.cerrar() })
     } else {
-        LoginScreen(onLoginExitoso = { sesionIniciada = true })
+        // El login ya guarda la sesión por su cuenta, por eso aquí no hay nada más que hacer
+        LoginScreen(onLoginExitoso = { })
     }
 }

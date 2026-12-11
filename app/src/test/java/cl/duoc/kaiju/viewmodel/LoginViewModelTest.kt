@@ -1,5 +1,6 @@
 package cl.duoc.kaiju.viewmodel
 
+import cl.duoc.kaiju.data.remote.UsuarioResponse
 import cl.duoc.kaiju.model.LoginUiState
 import cl.duoc.kaiju.model.ResultadoLogin
 import cl.duoc.kaiju.repository.AuthRepository
@@ -13,6 +14,8 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+
+private val usuarioDePrueba = UsuarioResponse(1, "Administrador", "admin@kaiju.cl", "ADMIN")
 
 // Escribe el correo y la contraseña en el formulario
 private fun LoginViewModel.escribirCredenciales(correo: String, clave: String) {
@@ -54,8 +57,9 @@ class LoginViewModelTest : StringSpec({
 
     "con credenciales correctas avisa el éxito y limpia el formulario" {
         val repository = mockk<AuthRepository>()
-        coEvery { repository.iniciarSesion("admin@kaiju.cl", "kaiju123") } returns ResultadoLogin.CORRECTO
-        val viewModel = LoginViewModel(repository)
+        coEvery { repository.iniciarSesion("admin@kaiju.cl", "kaiju123") } returns
+                ResultadoLogin.Correcto(usuarioDePrueba)
+        val viewModel = LoginViewModel(repository) { }
         viewModel.escribirCredenciales("admin@kaiju.cl", "kaiju123")
         var entro = false
 
@@ -65,9 +69,22 @@ class LoginViewModelTest : StringSpec({
         viewModel.state.value shouldBe LoginUiState()
     }
 
+    "con credenciales correctas guarda al usuario conectado en la sesión" {
+        val repository = mockk<AuthRepository>()
+        coEvery { repository.iniciarSesion(any(), any()) } returns
+                ResultadoLogin.Correcto(usuarioDePrueba)
+        var guardado: UsuarioResponse? = null
+        val viewModel = LoginViewModel(repository) { guardado = it }
+        viewModel.escribirCredenciales("admin@kaiju.cl", "kaiju123")
+
+        viewModel.iniciarSesion { }
+
+        guardado shouldBe usuarioDePrueba
+    }
+
     "con credenciales incorrectas muestra el error general y no entra" {
         val repository = mockk<AuthRepository>()
-        coEvery { repository.iniciarSesion(any(), any()) } returns ResultadoLogin.CREDENCIALES_INVALIDAS
+        coEvery { repository.iniciarSesion(any(), any()) } returns ResultadoLogin.CredencialesInvalidas
         val viewModel = LoginViewModel(repository)
         viewModel.escribirCredenciales("admin@kaiju.cl", "otraclave")
         var entro = false
@@ -78,9 +95,21 @@ class LoginViewModelTest : StringSpec({
         entro shouldBe false
     }
 
+    "con credenciales incorrectas no guarda ninguna sesión" {
+        val repository = mockk<AuthRepository>()
+        coEvery { repository.iniciarSesion(any(), any()) } returns ResultadoLogin.CredencialesInvalidas
+        var guardado: UsuarioResponse? = null
+        val viewModel = LoginViewModel(repository) { guardado = it }
+        viewModel.escribirCredenciales("admin@kaiju.cl", "otraclave")
+
+        viewModel.iniciarSesion { }
+
+        guardado shouldBe null
+    }
+
     "si no hay conexión con el servidor muestra el aviso y no entra" {
         val repository = mockk<AuthRepository>()
-        coEvery { repository.iniciarSesion(any(), any()) } returns ResultadoLogin.SIN_CONEXION
+        coEvery { repository.iniciarSesion(any(), any()) } returns ResultadoLogin.SinConexion
         val viewModel = LoginViewModel(repository)
         viewModel.escribirCredenciales("admin@kaiju.cl", "kaiju123")
         var entro = false
@@ -93,8 +122,9 @@ class LoginViewModelTest : StringSpec({
 
     "envía el correo sin espacios sobrantes" {
         val repository = mockk<AuthRepository>()
-        coEvery { repository.iniciarSesion(any(), any()) } returns ResultadoLogin.CORRECTO
-        val viewModel = LoginViewModel(repository)
+        coEvery { repository.iniciarSesion(any(), any()) } returns
+                ResultadoLogin.Correcto(usuarioDePrueba)
+        val viewModel = LoginViewModel(repository) { }
         viewModel.escribirCredenciales("  admin@kaiju.cl  ", "kaiju123")
 
         viewModel.iniciarSesion { }
@@ -104,7 +134,7 @@ class LoginViewModelTest : StringSpec({
 
     "al escribir de nuevo desaparece el error general" {
         val repository = mockk<AuthRepository>()
-        coEvery { repository.iniciarSesion(any(), any()) } returns ResultadoLogin.CREDENCIALES_INVALIDAS
+        coEvery { repository.iniciarSesion(any(), any()) } returns ResultadoLogin.CredencialesInvalidas
         val viewModel = LoginViewModel(repository)
         viewModel.escribirCredenciales("admin@kaiju.cl", "otraclave")
         viewModel.iniciarSesion { }
