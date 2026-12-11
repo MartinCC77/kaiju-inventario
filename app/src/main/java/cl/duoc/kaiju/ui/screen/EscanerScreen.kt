@@ -53,16 +53,14 @@ import androidx.lifecycle.LifecycleOwner
 import com.google.mlkit.vision.barcode.BarcodeScannerOptions
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.common.Barcode
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.provider.Settings
 
-/**
- * Pantalla que usa la cámara para leer un código QR o de barras.
- * - Pide el permiso de cámara solo cuando se abre (no al iniciar la app).
- * - Si el usuario lo rechaza, muestra un mensaje y permite volver.
- * - No guarda fotos ni imágenes: solo lee el texto del código.
- *
- * @param onCodigoDetectado Se llama con el texto del código leído.
- * @param onCerrar Se llama al pulsar volver.
- */
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EscanerScreen(
@@ -71,7 +69,7 @@ fun EscanerScreen(
 ) {
     val context = LocalContext.current
 
-    // ¿Ya tenemos el permiso de cámara?
+    // Ya tenemos el permiso de cámara?
     var permisoConcedido by remember {
         mutableStateOf(
             ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
@@ -122,13 +120,22 @@ fun EscanerScreen(
                     Text(
                         text = if (permisoRechazado)
                             "Sin el permiso de cámara no se puede escanear. " +
-                                    "Puedes escribir el código manualmente."
+                                    "Puedes escribir el código manualmente o activar el permiso en Ajustes y volver a abrir el escáner."
                         else
                             "Se necesita el permiso de cámara para escanear códigos.",
                         textAlign = TextAlign.Center
                     )
                     Button(onClick = { lanzadorPermiso.launch(Manifest.permission.CAMERA) }) {
                         Text("Dar permiso")
+                    }
+                    // Si marcó "no volver a preguntar", el botón anterior ya no abre el cuadro del sistema.
+                    // Entonces se ofrece abrir los ajustes de la app para activar el permiso a mano.
+                    if (permisoRechazado) {
+                        OutlinedButton(onClick = {
+                            val ajustes = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                                .setData(Uri.fromParts("package", context.packageName, null))
+                            context.startActivity(ajustes)
+                        }) { Text("Abrir ajustes") }
                     }
                     OutlinedButton(onClick = onCerrar) { Text("Volver") }
                 }
@@ -174,6 +181,7 @@ private fun VistaCamara(onCodigoDetectado: (String) -> Unit) {
                 val codigo = resultado?.getValue(escaner)?.firstOrNull()?.rawValue
                 if (codigo != null && !yaDetectado) {
                     yaDetectado = true
+                    vibrarAlDetectar(context) // confirma al usuario que se leyó el código
                     onCodigoDetectado(codigo)
                 }
             }
@@ -224,4 +232,11 @@ private fun VistaCamara(onCodigoDetectado: (String) -> Unit) {
             )
         }
     }
+}
+
+// Vibración corta para confirmar que se leyó un código (tercer recurso nativo: el vibrador)
+private fun vibrarAlDetectar(context: Context) {
+    val vibrador = context.getSystemService(Vibrator::class.java) ?: return
+    if (!vibrador.hasVibrator()) return // algunos equipos no tienen motor de vibración
+    vibrador.vibrate(VibrationEffect.createOneShot(150, VibrationEffect.DEFAULT_AMPLITUDE))
 }
