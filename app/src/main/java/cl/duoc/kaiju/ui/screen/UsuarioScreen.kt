@@ -46,6 +46,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import cl.duoc.kaiju.data.remote.UsuarioResponse
 import cl.duoc.kaiju.ui.components.CampoTexto
 import cl.duoc.kaiju.viewmodel.UsuarioViewModel
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import cl.duoc.kaiju.model.Rol
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -167,8 +170,7 @@ private fun UsuarioItem(
             Column(modifier = Modifier.weight(1f)) {
                 Text(usuario.nombre, style = MaterialTheme.typography.titleMedium)
                 Text(usuario.correo, style = MaterialTheme.typography.bodyMedium)
-                Text("Rol: ${usuario.rol}", style = MaterialTheme.typography.bodySmall)
-            }
+                Text("Rol: ${Rol.desdeTexto(usuario.rol).descripcion}", style = MaterialTheme.typography.bodySmall)            }
             IconButton(onClick = onEditar) {
                 Icon(Icons.Filled.Edit, contentDescription = "Editar usuario")
             }
@@ -180,7 +182,7 @@ private fun UsuarioItem(
 }
 
 // Formulario (en un cuadro) para crear o editar un usuario
-@Composable
+@OptIn(ExperimentalLayoutApi::class)@Composable
 private fun FormularioUsuario(
     estado: cl.duoc.kaiju.model.UsuarioUiState,
     viewModel: UsuarioViewModel
@@ -221,12 +223,17 @@ private fun FormularioUsuario(
                 )
 
                 // Selector del rol
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("USUARIO", "ADMIN").forEach { rol ->
+                // Selector del rol: los 4 roles de la app (FlowRow baja a otra línea si no caben)
+                Text("Rol", style = MaterialTheme.typography.labelLarge)
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Rol.todos.forEach { rol ->
                         FilterChip(
-                            selected = estado.rol == rol,
-                            onClick = { viewModel.onRolChanged(rol) },
-                            label = { Text(rol) }
+                            selected = estado.rol == rol.nombre,
+                            onClick = { viewModel.onRolChanged(rol.nombre) },
+                            label = { Text(rol.descripcion) }
                         )
                     }
                 }

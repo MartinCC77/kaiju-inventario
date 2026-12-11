@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import cl.duoc.kaiju.model.Rol
 import kotlinx.coroutines.launch
 
 // El repository llega por el constructor ("enchufe"): así en las pruebas se puede usar uno falso
@@ -52,7 +53,7 @@ class UsuarioViewModel(
         _state.update {
             it.copy(
                 formularioVisible = true, editandoId = null,
-                nombre = "", correo = "", contrasena = "", rol = "USUARIO",
+                nombre = "", correo = "", contrasena = "", rol = Rol.Vendedor.nombre,
                 errores = UsuarioErrores()
             )
         }
@@ -63,7 +64,8 @@ class UsuarioViewModel(
             it.copy(
                 formularioVisible = true, editandoId = usuario.id,
                 nombre = usuario.nombre, correo = usuario.correo,
-                contrasena = "", rol = usuario.rol, // la contraseña actual no se puede ver
+                // La contraseña actual no se puede ver. El rol antiguo USUARIO pasa a VENDEDOR
+                contrasena = "", rol = Rol.desdeTexto(usuario.rol).nombre,
                 errores = UsuarioErrores()
             )
         }
